@@ -1,21 +1,76 @@
 # Viewpoint MCP
 
-**Copy this message and paste it into your AI agent.** No API key needed. · [简体中文](README.zh-CN.md)
+**Copy this message and send it to your AI agent.** No API key needed. · [简体中文](README.zh-CN.md)
 
 ```text
-Connect to Viewpoint MCP via Streamable HTTP without an API key:
+Connect me to Viewpoint MCP. No API key is needed.
 https://viewpoint-mcp-production.up.railway.app/mcp
-Use search_views to find @peterschiff’s latest published view on BTC.
-Summarize it in my language with the UTC time and original X link.
-If I need to connect it myself, walk me through the steps.
+
+How do investors feel about NVIDIA (NVDA) lately?
+Choose 3 authors on Viewpoint. For each, find their latest view on NVDA
+from the past 30 days. Who’s bullish, bearish or neutral, and why?
+Compare their reasoning. Include UTC timestamps and original X links.
+Let me know if you found no matching posts for any of them.
+
+If I need to set it up manually, walk me through it.
 ```
 
-Viewpoint finds historical views on US stocks and crypto from X posts. Each summary links to the original post.
+**Viewpoint is an investment opinion database built for AI agents.** It organizes views on US stocks and crypto from investors, analysts and traders on X by author, ticker and date, so your agent can find and cite them.
 
-**Try asking next**
+## What does Viewpoint add to an answer?
 
-- Which authors can I search?
-- What did @stocksavvyshay say about NVIDIA?
+“Two investors think NVIDIA looks cheap.” A summary like that leaves a question open. **Cheap by whose measure?**
+
+Viewpoint gives your agent dated records with source links so it can compare the arguments side by side. Here’s an excerpt from a real search. From December 1–30, 2026 (UTC), Viewpoint found **3 NVDA posts** across the two accounts below. Taking only the latest post per author gives us **2 distinct views**.
+
+| Author and original post (UTC) | Sentiment | Reasoning summarized from the post |
+| --- | --- | --- |
+| @stocksavvyshay · [Dec 28, 18:36](https://x.com/stocksavvyshay/status/2137618616912904578) | Bullish | The author put NVDA at about 7 times estimated 2028 earnings and argued the price understated its long-term growth potential. |
+| @beth_kindig · [Dec 13, 18:44](https://x.com/beth_kindig/status/2132184926623764913) | Bullish | The author cited a trailing 12-month P/E of about 13.7, near its lowest level since 2013. |
+
+**Example agent analysis** · Both authors were bullish, but the two multiples use different earnings periods. To evaluate the first argument, ask what it would take to reach the 2028 earnings estimate. For the second, ask whether NVIDIA’s business has changed enough to make historical comparisons less useful.
+
+The figures reflect the authors’ views as summarized in Viewpoint. Follow the timestamps to check the original posts. Two authors cannot establish market-wide sentiment.
+
+## Research with Viewpoint
+
+Pick a question and send it to your connected agent. It can look up one author at a time and compare the results.
+
+| Pain point | Prompt for your agent |
+| --- | --- |
+| **Reading sentiment** · Frequent posters can dominate the conversation. | How do investors feel about NVDA? For the past 30 days, compare sentiment by post with sentiment using only each author’s latest view. Is one prolific account making either side look bigger? |
+| **Testing consensus** · Investors can like the same stock for different reasons. | Which US stocks have several investors been bullish on lately? Pick one and compare their assumptions about revenue growth, margins and valuation. Which assumption would undermine several arguments if it proved wrong? |
+| **Spotting reversals** · A new caveat can sound like a change of mind. | Has anyone gone from bullish to cautious on BTC lately? Compare earlier and later posts by the same person. Did new evidence change their view, or did a condition they identified fail to materialize? |
+| **Finding counterarguments** · Conviction can make contrary evidence easy to miss. | I’m bullish on AI chip stocks. Find the strongest case against my view. Are the skeptics questioning demand, customers’ returns on investment or the price of the stocks? What evidence should I check first? |
+| **Finding shared risks** · Different stocks can depend on the same bet. | If cloud providers slow their AI spending, which bullish stock theses would be vulnerable? List the key assumptions for each company. Separate risks the authors identified from the effects you infer. |
+| **Reconstructing a thesis** · Hindsight obscures what someone believed at the time. | How has Michael Burry’s thinking about AI stocks evolved? Build a timeline of the companies he discussed, his views and the reasons he gave at the time. Which concerns persisted and which emerged later? |
+| **Separating time horizons** · A near-term warning can sound like a long-term bearish call. | Among BTC bears, who expects a correction and who questions Bitcoin’s long-term value? Show the evidence for each time horizon. Mark it as unknown when the author didn’t specify one. |
+| **Checking a narrative** · A few viral posts can make it sound like every institution is buying. | Are institutions turning bullish on crypto? Find statements for and against that claim. Which reflect personal views and which explicitly speak for an institution? Is there evidence of actual purchases? |
+
+**Reading the results** · Comparisons cover only the published views retrieved. They cannot establish market-wide sentiment. A missing result does not imply neutrality, and a public opinion does not establish a position.
+
+## Trace each conclusion to a source
+
+When you’re ready to write up your research, send this follow-up.
+
+```text
+Make a table with the author, UTC timestamp, ticker, view, reasoning
+and original link. Separate the author’s summarized views from your analysis.
+State which authors and dates you checked. Distinguish insufficient evidence,
+no matches and failed searches. Stop on rate limits without retrying.
+```
+
+<details>
+<summary>Available tools and possible additions</summary>
+
+Two read-only tools are available today.
+
+- `list_authors` returns X handles with published views. It uses no search quota.
+- `search_views` searches one author at a time by ticker, asset class, sentiment and date. Your agent can compare results across calls.
+
+We’re considering cross-author search, sentiment counts by author, trending tickers and tracking changes in views. These features are not available yet.
+
+</details>
 
 <details>
 <summary>Connect manually</summary>
@@ -45,12 +100,12 @@ Start a new session or refresh the tools. You should see `list_authors` and `sea
 <details>
 <summary>Coverage and free limits</summary>
 
-Viewpoint searches published summaries. Coverage can be incomplete. As of December 30, 2026, it included 23 authors, 235 posts and 309 views. New publications appear automatically.
+As of December 30, 2026, the public trial covered 23 authors, 235 posts and 309 published views. New publications appear automatically. Viewpoint does not search X live or guarantee complete account histories.
 
-Each network shares 6 nonempty searches and 18 attempts per rolling 24 hours, with up to 6 attempts per minute. Listing authors uses no search quota. Each search shows up to 3 posts. Narrow by ticker or date for more specific results.
+Each network shares 6 nonempty searches and 18 attempts per rolling 24 hours, with up to 6 attempts per minute. Empty and invalid searches count only as attempts. Each search returns up to 3 posts without pagination. One question about several authors may use several searches.
 
 If rate limited, stop automatic retries and wait for the indicated time. [Full limits and error handling](examples.md#limits)
 
 </details>
 
-[Tool examples](examples.md) · [Report an issue](https://github.com/NeuNue/viewpoint-mcp/issues)
+[Tool examples](examples.md) · [Report an issue or suggest an author](https://github.com/NeuNue/viewpoint-mcp/issues)
