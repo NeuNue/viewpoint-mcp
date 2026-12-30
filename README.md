@@ -15,7 +15,16 @@ Let me know if you found no matching posts for any of them.
 If I need to set it up manually, walk me through it.
 ```
 
-**Viewpoint is an investment opinion database built for AI agents.** It organizes views on US stocks and crypto from investors, analysts and traders on X by author, ticker and date, so your agent can find and cite them.
+**Viewpoint is an investment opinion database built for AI agents.**
+
+We aggregate public views from investors, analysts, and traders, transforming unstructured information into standardized investment data with asset identifiers, sentiment, underlying reasoning, timestamps, and original sources.
+
+By extracting, classifying, and structuring investment opinions in advance, Viewpoint enables AI agents to:
+
+- **Accelerate investment research** — Access structured data directly and spend less time searching, reading, and organizing information.
+- **Reduce token consumption** — Retrieve relevant investment views while minimizing the context overhead of repeatedly processing raw content.
+- **Improve reproducibility** — Conduct sentiment analysis and historical research using consistent classifications, explicit time windows, and traceable sources.
+- **Deepen research** — Compare opinions across investors, assets, and time to uncover consensus, disagreements, and evolving investment theses.
 
 ## What does Viewpoint add to an answer?
 
