@@ -1,10 +1,12 @@
 # Viewpoint MCP
 
+[Website](https://viewpoint.cx/) · [Tool examples](examples.md)
+
 **Copy this message and send it to your AI agent.** No API key needed. · [简体中文](README.zh-CN.md)
 
 ```text
-Connect me to Viewpoint MCP. No API key is needed.
-https://viewpoint-mcp-production.up.railway.app/mcp
+Connect me to Viewpoint MCP using Streamable HTTP. Omit the Authorization header.
+https://mcp.viewpoint.cx/mcp
 
 How do investors feel about NVIDIA (NVDA) lately?
 Choose 3 authors on Viewpoint. For each, find their latest view on NVDA
@@ -43,7 +45,7 @@ The figures reflect the authors’ views as summarized in Viewpoint. Follow the 
 
 ## Research with Viewpoint
 
-Pick a question and send it to your connected agent. It can look up one author at a time and compare the results.
+Pick a question and send it to your connected agent. It can compare views from multiple authors in a single search.
 
 | Pain point | Prompt for your agent |
 | --- | --- |
@@ -70,48 +72,48 @@ no matches and failed searches. Stop on rate limits without retrying.
 ```
 
 <details>
-<summary>Available tools and possible additions</summary>
+<summary>Six read-only tools</summary>
 
-Two read-only tools are available today.
-
-- `list_authors` returns X handles with published views. It uses no search quota.
-- `search_views` searches one author at a time by ticker, asset class, sentiment and date. Your agent can compare results across calls.
-
-We’re considering cross-author search, sentiment counts by author, trending tickers and tracking changes in views. These features are not available yet.
+- `list_authors`, `list_tickers` and `get_data_coverage` show the author directory, available symbols and coverage. They use no search quota.
+- `search_views` filters views by author, ticker, sentiment or UTC date. Use `group_by: ["author"]` and `group_limit: 1` for each author’s latest view.
+- `get_post_views` looks up views from one post by URL or post ID.
+- `count_views` counts matching views, distinct posts and distinct authors, optionally grouped.
 
 </details>
 
 <details>
 <summary>Connect manually</summary>
 
-Add a remote MCP server named `viewpoint`. Choose **Streamable HTTP** and **No authentication**. If you used the old sample, replace its URL.
+Add a remote MCP server named `viewpoint`. Choose **Streamable HTTP** and **No authentication**. Omit the `Authorization` header.
 
 ```text
-https://viewpoint-mcp-production.up.railway.app/mcp
+https://mcp.viewpoint.cx/mcp
 ```
 
 **Codex CLI**
 
 ```sh
-codex mcp add viewpoint --url https://viewpoint-mcp-production.up.railway.app/mcp
+codex mcp add viewpoint --url https://mcp.viewpoint.cx/mcp
 ```
 
 **Claude Code**
 
 ```sh
-claude mcp add --transport http viewpoint https://viewpoint-mcp-production.up.railway.app/mcp
+claude mcp add --transport http viewpoint https://mcp.viewpoint.cx/mcp
 ```
 
-Start a new session or refresh the tools. You should see `list_authors` and `search_views`.
+Start a new session or refresh the tool list. You should see six tools. Call `list_authors` once to check the connection.
+
+Already using `https://viewpoint-mcp-production.up.railway.app/mcp`? Keep your existing connection. Both addresses share the same quota. Configure only one.
 
 </details>
 
 <details>
 <summary>Coverage and free limits</summary>
 
-As of December 30, 2026, the public trial covered 23 authors, 235 posts and 309 published views. New publications appear automatically. Viewpoint does not search X live or guarantee complete account histories.
+Use `get_data_coverage` for current coverage and remaining quota. Only published views are searchable. Viewpoint does not search X live or guarantee complete account histories.
 
-Each network shares 6 nonempty searches and 18 attempts per rolling 24 hours, with up to 6 attempts per minute. Empty and invalid searches count only as attempts. Each search returns up to 3 posts without pagination. One question about several authors may use several searches.
+Each network shares 10 nonempty queries, 30 returned views, 30 attempts and 10 statistical queries per rolling 24 hours, with up to 6 attempts per minute. Empty and invalid searches count only as attempts. Anonymous searches return 5 views by default and up to 10, without pagination.
 
 If rate limited, stop automatic retries and wait for the indicated time. [Full limits and error handling](examples.md#limits)
 

@@ -1,10 +1,12 @@
 # Viewpoint MCP
 
+[官网](https://viewpoint.cx/) · [工具示例](examples.md)
+
 **复制下面这段话，发给你的 AI Agent。** 无需 API Key。 · [English](README.md)
 
 ```text
-请帮我连接 Viewpoint MCP，无需密钥。
-https://viewpoint-mcp-production.up.railway.app/mcp
+请用 Streamable HTTP 连接 Viewpoint MCP，不发送认证头。
+https://mcp.viewpoint.cx/mcp
 
 最近金融圈怎么看英伟达（NVDA）？
 请从 Viewpoint 选 3 位作者，看看每人过去 30 天里对英伟达的最新看法。
@@ -42,7 +44,7 @@ Viewpoint 提供带时间和原帖链接的记录，Agent 可以据此逐人比�
 
 ## 用 Viewpoint 做投研
 
-挑一个问题，直接发给已接入 Viewpoint 的 Agent。它会逐位查询作者，再比较查到的观点。
+挑一个问题，直接发给已接入 Viewpoint 的 Agent。它可以一次查多位作者，按作者分组比较观点。
 
 | 痛点 | 给 Agent 的 Prompt |
 | --- | --- |
@@ -68,48 +70,48 @@ Viewpoint 提供带时间和原帖链接的记录，Agent 可以据此逐人比�
 ```
 
 <details>
-<summary>当前工具与后续方向</summary>
+<summary>六个只读工具</summary>
 
-目前提供两个只读工具。
-
-- `list_authors` 列出有已发布观点的 X 账号，不消耗检索额度。
-- `search_views` 每次查询一位作者，可按标的、资产类别、方向和日期筛选。Agent 可以比较多次查询的结果。
-
-我们正在考虑支持跨作者检索、按作者统计多空情绪、发现热门标的和追踪观点变化。这些功能尚未上线。
+- `list_authors`、`list_tickers` 和 `get_data_coverage` 分别查看作者、标的和数据覆盖范围。它们不消耗检索额度。
+- `search_views` 按作者、标的、方向或 UTC 日期查观点。用 `group_by: ["author"]` 和 `group_limit: 1` 查每位作者最新的一条观点。
+- `get_post_views` 按原帖链接或帖子 ID 查同一帖涉及的标的。
+- `count_views` 统计匹配的观点、不同帖子和作者数量，也支持分组。
 
 </details>
 
 <details>
 <summary>手动连接</summary>
 
-添加名为 `viewpoint` 的远程 MCP 服务，传输方式选 **Streamable HTTP**，认证选 **无**。如果用过旧版样本，请替换原来的地址。
+添加名为 `viewpoint` 的远程 MCP 服务，传输方式选 **Streamable HTTP**，认证选 **无**。省略 `Authorization` 请求头。
 
 ```text
-https://viewpoint-mcp-production.up.railway.app/mcp
+https://mcp.viewpoint.cx/mcp
 ```
 
 **Codex CLI**
 
 ```sh
-codex mcp add viewpoint --url https://viewpoint-mcp-production.up.railway.app/mcp
+codex mcp add viewpoint --url https://mcp.viewpoint.cx/mcp
 ```
 
 **Claude Code**
 
 ```sh
-claude mcp add --transport http viewpoint https://viewpoint-mcp-production.up.railway.app/mcp
+claude mcp add --transport http viewpoint https://mcp.viewpoint.cx/mcp
 ```
 
-刷新工具列表或新开会话，确认能看到 `list_authors` 和 `search_views`。
+刷新工具列表或新开会话，确认能看到六个工具。可调用一次 `list_authors` 检查接入。
+
+已使用 `https://viewpoint-mcp-production.up.railway.app/mcp` 的客户端可继续使用原地址。两个地址共享额度，配置一个即可。
 
 </details>
 
 <details>
 <summary>数据范围与免费额度</summary>
 
-截至 2026 年 12 月 30 日，公开试用覆盖 23 位作者、235 篇帖子、309 条已发布观点。新观点发布后即可检索。Viewpoint 不实时搜索 X，也不保证覆盖作者的全部历史。
+用 `get_data_coverage` 查看当前收录范围和剩余额度。查询只覆盖已发布观点。Viewpoint 不实时搜索 X，也不保证覆盖作者的全部历史。
 
-同一网络出口共享额度。滚动 24 小时最多 6 次非空查询、18 次尝试，每分钟最多 6 次尝试。空结果和无效检索只计尝试。每次最多返回 3 帖，不支持翻页。一个问题涉及多位作者时，可能消耗多次额度。
+同一网络出口共享额度。滚动 24 小时最多 10 次非空查询、30 条返回观点、30 次尝试和 10 次统计，每分钟最多 6 次尝试。空检索和无效检索只计尝试。匿名检索默认 5 条，最多 10 条，不支持翻页。
 
 遇到限流时停止自动重试，按提示等待。[完整限流和错误说明](examples.md#limits)
 
